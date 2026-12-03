@@ -15,5 +15,11 @@ export {
   validatePropsSafety,
   type PropsSafetyResult,
 } from "./patch";
+export {
+  applyPatch,
+  type ApplyResult,
+  type PatchApplyError,
+  type PatchErrorCode,
+} from "./apply";
 export { diffSpecs, type SpecChange, type SpecChangeKind, type SpecDiff } from "./diff";
 export { computeChurn, type ChurnOptions } from "./churn";
