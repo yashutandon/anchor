@@ -21,15 +21,15 @@
 
 ## 2. Readiness & Completion Matrix
 
-| Area                        | Status                       | What Exists Now                                                                                                                                                                              | What Remains                                                                                                                                    |
-| :-------------------------- | :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Monorepo & Tooling          | **Ready**                    | `pnpm@11.0.8` workspaces, strict TS (`6.0.3`), ESLint 9 + `jsx-a11y` strict, Prettier, Vitest 5, Playwright + `@axe-core/playwright`, GitHub Actions CI                                      | Ongoing maintenance per phase                                                                                                                   |
-| `@anchor/spec`              | **Phase 1 in progress**      | `Node`, `UISpec`, `NodeType`, `AnchorMode`, `A11yMeta` Zod v4 schemas + inferred types; typed stubs for `diffSpecs` & `computeChurn`; 12 `it.todo` tests                                     | Phase 1: `PatchOp` Zod schemas (`move \| hide \| restyle \| add`), `applyPatch`, owner-implemented `diffSpecs` & `computeChurn`, and unit tests |
-| `@anchor/gates`             | **Stubbed (Phase 2)**        | Pure TS contracts (`GateName`, `GateInput`, `GateDecision`, `GateSuiteResult`), 5 stub functions throwing `"not implemented"`, 5 `it.todo` tests                                             | Phase 2: implement `runSchemaGate`, `runA11yGate`, `runStabilityGate`, `runPolicyGate`, `runAllGates`, and unit tests                           |
-| `@anchor/renderer`          | **Ready (Base renderer)**    | `<SpecRenderer />`, shadcn/ui-styled primitives, registry for all 8 node types, named slot layout, per-node `NodeErrorBoundary`, `UnknownNodeFallback`, interactive context, 3 passing tests | Phase 3: pin/revert controls and adaptation/diff inspection UI                                                                                  |
-| `@anchor/db`                | **Schema + Stubs (Phase 3)** | Prisma 7 config + 6-model PostgreSQL schema, generated client types, `.env.example`, `parseSpecColumn()` + 8 repository stubs, 3 `it.todo` tests                                             | Phase 3: wire driver adapter (`@prisma/adapter-pg` / Neon), run migrations against Postgres, implement tenant-scoped repository queries         |
-| `apps/demo-app`             | **Ready (Mock data)**        | Next.js 16 App Router dashboard, `/` → `/novice`, static `/novice`, `/senior`, `/manager`, accessible 404 (`not-found.tsx`), persona switcher, Tailwind v4 `@source`                         | Phase 3+: connect API pipeline, TanStack Query, and DB-backed specs                                                                             |
-| `generator`, `sim`, `evals` | **Not started (Phases 4–5)** | Intentionally excluded from current scaffold                                                                                                                                                 | Phase 4 (`generator`) and Phase 5 (`sim`, `evals`)                                                                                              |
+| Area                        | Status                       | What Exists Now                                                                                                                                                                                            | What Remains                                                                                                                            |
+| :-------------------------- | :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo & Tooling          | **Ready**                    | `pnpm@11.0.8` workspaces, strict TS (`6.0.3`), ESLint 9 + `jsx-a11y` strict, Prettier, Vitest 5, Playwright + `@axe-core/playwright`, GitHub Actions CI                                                    | Ongoing maintenance per phase                                                                                                           |
+| `@anchor/spec`              | **Phase 1 in progress**      | `Node`, `UISpec`, `Op`, `Patch` Zod v4 schemas + `parsePatch` + `validatePropsSafety` + `applyPatch` + inferred types; typed stubs for `diffSpecs` & `computeChurn`; 31 passing tests + 12 `it.todo` tests | Phase 1: owner-implemented `diffSpecs` & `computeChurn`, and remaining schema/diff/churn tests                                          |
+| `@anchor/gates`             | **Stubbed (Phase 2)**        | Pure TS contracts (`GateName`, `GateInput`, `GateDecision`, `GateSuiteResult`), 5 stub functions throwing `"not implemented"`, 5 `it.todo` tests                                                           | Phase 2: implement `runSchemaGate`, `runA11yGate`, `runStabilityGate`, `runPolicyGate`, `runAllGates`, and unit tests                   |
+| `@anchor/renderer`          | **Ready (Base renderer)**    | `<SpecRenderer />`, shadcn/ui-styled primitives, registry for all 8 node types, named slot layout, per-node `NodeErrorBoundary`, `UnknownNodeFallback`, interactive context, 3 passing tests               | Phase 3: pin/revert controls and adaptation/diff inspection UI                                                                          |
+| `@anchor/db`                | **Schema + Stubs (Phase 3)** | Prisma 7 config + 6-model PostgreSQL schema, generated client types, `.env.example`, `parseSpecColumn()` + 8 repository stubs, 3 `it.todo` tests                                                           | Phase 3: wire driver adapter (`@prisma/adapter-pg` / Neon), run migrations against Postgres, implement tenant-scoped repository queries |
+| `apps/demo-app`             | **Ready (Mock data)**        | Next.js 16 App Router dashboard, `/` → `/novice`, static `/novice`, `/senior`, `/manager`, accessible 404 (`not-found.tsx`), persona switcher, Tailwind v4 `@source`                                       | Phase 3+: connect API pipeline, TanStack Query, and DB-backed specs                                                                     |
+| `generator`, `sim`, `evals` | **Not started (Phases 4–5)** | Intentionally excluded from current scaffold                                                                                                                                                               | Phase 4 (`generator`) and Phase 5 (`sim`, `evals`)                                                                                      |
 
 ---
 
@@ -108,11 +108,15 @@ anchor/
     │   ├── tsconfig.json
     │   ├── vitest.config.ts
     │   └── src/
+    │       ├── apply.test.ts             # 12 passing tests for applyPatch mechanics, atomicity, immutability, O(n+ops)
+    │       ├── apply.ts                  # `applyPatch`, `ApplyResult`, `PatchApplyError`, `PatchErrorCode`
     │       ├── churn.test.ts             # 3 it.todo tests
     │       ├── churn.ts                  # Protected stub: `computeChurn(prev, next, opts?)`
     │       ├── diff.test.ts              # 4 it.todo tests
     │       ├── diff.ts                   # Protected stub: `diffSpecs(prev, next)`
     │       ├── index.ts
+    │       ├── patch.test.ts             # 19 passing tests for Patch, Op, and validatePropsSafety
+    │       ├── patch.ts                  # `PATCH_LIMITS`, `Op`, `Patch`, `parsePatch`, `validatePropsSafety`
     │       ├── schema.test.ts            # 5 it.todo tests
     │       └── schema.ts                 # `NodeType`, `AnchorMode`, `A11yMeta`, `Node`, `UISpec` + inferred types
     ├── gates/                            # Pure TS gate pipeline stubs (`@anchor/gates`)
@@ -175,6 +179,23 @@ anchor/
   - `a11y: { label: string; role?: string }`
   - `mustShow: boolean` (`.default(false)`)
 - **`UISpec` fields**: `{ version: number; appId: string; nodes: Node[] }`.
+
+### `@anchor/spec` Patch Contract (`packages/spec/src/patch.ts`)
+
+- **`PATCH_LIMITS`** (initial proposals): `{ maxOps: 20, maxReasonLength: 500, maxIdLength: 100, maxPropsDepth: 8 }`.
+- **Strict `Op` union (`z.discriminatedUnion("op", ...)`)**:
+  - `move`: `{ op: "move", nodeId, toSlot, priority?: int 0..3 }`
+  - `hide`: `{ op: "hide", nodeId }`
+  - `restyle`: `{ op: "restyle", nodeId, props }`
+  - `add`: `{ op: "add", node }` (`Node` without `anchor` and `mustShow`, enforcing `id`/`slot` `1..maxIdLength`, integer `priority` `0..3`, non-empty trimmed `a11y.label`, and `SafeProps`)
+- **`Patch`**: `{ ops: Op[] (1..maxOps), reason: string (trimmed 1..maxReasonLength) }`; `parsePatch(input)` returns `Patch.safeParse(input)`.
+- **Security guard (`validatePropsSafety`)**: Rejects `"__proto__"`, `"constructor"`, and `"prototype"` at any depth on raw `props` before `z.record()` runs, plus nesting deeper than `maxPropsDepth` and circular references.
+
+### `@anchor/spec` Patch Application (`packages/spec/src/apply.ts`)
+
+- **`applyPatch(spec: UISpec, patch: Patch): ApplyResult`**: Pure, immutable, atomic `O(n + ops)` mechanical patch engine using a `Map<string, number>` + slot array.
+- **Return shape**: `{ ok: true, spec }` (with `version: spec.version + 1` and `UISpec.parse()` verification, throwing on internal bug) or `{ ok: false, error: { code: "UNKNOWN_NODE" | "DUPLICATE_NODE_ID", opIndex, message } }`.
+- **Policy boundary**: Does not enforce `pinned`, `mustShow`, or churn budget (gates handle policy); enforces `anchor: "free"` and `mustShow: false` on `add`.
 
 ### `@anchor/renderer` (`packages/renderer/src/SpecRenderer.tsx`)
 
